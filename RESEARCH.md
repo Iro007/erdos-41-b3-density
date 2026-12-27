@@ -31,8 +31,9 @@ is $500. The odd order three question is open.
 
 ## Status and references
 
-The Lean files prove an exact finite reformulation and a critical-growth
-relaxation. The full conjecture remains open. The code builds with
+The Lean files prove an exact finite reformulation, a critical-growth
+relaxation and a uniform power saving for all $B_3$ subsets of the positive
+support of one feasible weight. The full conjecture remains open. The code builds with
 Lean 4.36.0 and Mathlib v4.36.0. The audit commands and detailed arguments
 are in the README.
 
@@ -49,9 +50,19 @@ are in the README.
 - [Hisatsuga, Miyazaki and Pohoata](https://arxiv.org/abs/2611.03609)
   exclude critical growth under residue deficiencies on sufficiently
   many primes. A general infinite set need not satisfy that hypothesis.
-- [Dellamonica et al.](https://doi.org/10.1112/plms.12082)
-  count finite sets with unique sums. Their counting method motivates
-  a test of which supports admit extraction at the critical exponent.
+- [Dellamonica et al., On the Number of $B_h$-Sets (2016)](https://doi.org/10.1017/S0963548315000206)
+  count finite sets with unique sums. See Theorem 2.2 for the count
+  and Proposition 4.6 for the multiplicity bound in the
+  [authors' text](https://www.math.tau.ac.il/~samotij/papers/B_h-sets-revised.pdf).
+  The two-seed encoding here uses explicit, deliberately coarse parameters.
+- [Wang and Yang](https://arxiv.org/abs/2611.01871) construct infinite
+  extensions with prescribed positive upper limit and zero lower limit.
+  To separate consecutive blocks they give a gap between distinct
+  two-term sums larger than three times the previous cutoff. For a new
+  block of $m$ points in an interval of length $X$, its $m(m+1)/2$
+  sums occupy length at most $2X$. At critical size the largest possible
+  minimum gap is $O(X^{1/3})$, so that sufficient condition forces a
+  jump in scale.
 
 ## Failed routes and what was proved
 
@@ -74,16 +85,29 @@ are in the README.
    multiset hypothesis (Erdos41.capacity_iff). A real-valued witness
    still exists at every cutoff (Erdos41.relaxed).
 4. Independent sampling controls expected counts. The finite example
-   with marginal $17/25$ at $1,2,3$ excludes even correlated sampling
-   with those same marginals. The expectation of the size would exceed
+   with marginal $17/25$ at $1,2,3$ excludes any law supported on
+   $B_3$ sets with those marginals. The expected count among them would exceed
    two. Conversely the uniform mixture of $\{1,2\}$ and $\{2,3\}$
    has marginal-vector cost $5/4$ at target six. These two tests were
-   suggested in adversarial review. The two-point examples alone do
+   suggested in adversarial review. These examples on three integers alone do
    not exclude loss of a constant factor on an infinite support.
 5. Compactness yields Erdos41.finite_iff. A finite obstruction for
    finitely many choices of $k$ leaves the problem open for greater $k$.
    Taking a different witness for each cutoff with a fixed $k$, on the
    other hand, would suffice for a counterexample.
+6. The obstruction to selection can persist across *all* cutoffs.
+   Erdos41.support_gap constructs one feasible real weight with
+   $W(N)\ge2^{-40}N^{1/3}$ for $N\ge2^{24}$ on whose support every
+   $B_3$ set has $A(N)=O(N^{127/384})$. The proof combines a count of
+   finite candidates with a deterministic choice of residues to control
+   both energy and the number of surviving sets. The final
+   $\lfloor n/4\rfloor$ levels of shell $n$ eliminate them all above
+   the threshold in the README. The approach grew out of the first
+   reviewer's proposal to use a random tree. The exponent here comes
+   from the explicit parameters checked in Lean. This construction
+   rules out a selection theorem guaranteeing even a fixed positive
+   fraction of the weighted mass for arbitrary such weights. It yields
+   no bound of smaller order for sets outside the chosen support.
 
 ## Reproduction and review
 
@@ -94,20 +118,34 @@ repetitions, constants and the unrestricted multiset quantifiers.
 The default build also succeeded in a clean clone. The Lean declarations
 report only propext, Classical.choice and Quot.sound.
 
+A separate reviewer reproduced the expanded proof with the strict build,
+fresh kernel replay and the finite experiments. A supplementary combined
+replay without the fresh option exited with code 139 on that machine.
+All 20 modules passed separately. The reviewer also checked that the
+whole positive support violates the power saving at $N=Q^{n+1}$ for
+$n\ge2048$ because shell $n$ alone contains $R^n$ points. We clarified
+the $B_3$ hypothesis and corrected the discussion of the universal claim
+using Wang and Yang. The novelty of the joint construction is unverified.
+
 The Python experiment checks every subset of $[0,12]$ and all smaller
 prefixes. At the largest cutoff the counts by sizes zero through four
 are $1,13,78,206,16$. It checks both rounding examples using rationals
 and tests a two-level tree of base six with steps of three. There are
 297 distinct nonempty subsets surviving in at least one toy tree.
-These are finite checks.
+The script also tests 3,240 splits into two pairs and two remaining
+points of six-element $B_3$ sets in $[0,50]$ containing zero. The maximum
+overlap in the two-seed check is two. It checks the exponent inequalities
+for $1024\le n\le100000$. These are finite checks. The separate Lean
+proof treats arbitrary seed sizes and all $n\ge1024$.
 
 ## Next calculation
 
-Bound the number of large $B_3$ subsets inside one random digit tree.
-At fine levels each surviving subset must occupy many different
-prefixes, since it has distinct positive differences. Compare the
-resulting survival cost to a finite encoding using two disjoint seeds
-and disjoint translates of their pair sumset. Test whether this can
-be maintained simultaneously with the energy bound. Even if it can,
-the original question still requires a restriction on *every* possible
-indicator or an infinite construction outside that particular support.
+For two disjoint parts $S,T$ of an actual $B_3$ set, all the translates
+$s+T+T$ for $s\in S$ are disjoint. Thus the four-term differences
+of $T$ miss every nonzero difference of $S$. When $T$ has critical
+size at $X$, closeness of its pair sums at scale $H$ forces many
+four-term differences in $[-H,H]$ once $H$ is large compared to
+$X^{1/3}$. Test whether the exceptional shifts left by *all* blocks
+can contain the differences of an earlier critical set $S$. Bounding
+just the number of represented shifts by a positive fraction of $H$
+still allows all $O(H^{2/3})$ old differences to be missed.

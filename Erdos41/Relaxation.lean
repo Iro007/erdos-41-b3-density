@@ -155,13 +155,13 @@ theorem model_capacity : Capacity model := by
       (fun _ hp ↦ (mem_filter.mp hp).2))))).trans ?_
   norm_num [scale]
 
-theorem relaxed :
-    ∃ w : ℕ → ℝ, w 0 = 0 ∧ (∀ x, 0 ≤ w x ∧ w x ≤ 1) ∧ Capacity w ∧
+theorem model_spec :
+    model 0 = 0 ∧ (∀ x, 0 ≤ model x ∧ model x ≤ 1) ∧ Capacity model ∧
       ∀ N : ℕ, 16777216 ≤ N →
-        (N:ℝ) ≤ 2^120 * (count w N)^3 ∧ (count w N)^3 ≤ 8*N := by
+        (N:ℝ) ≤ 2^120 * (count model N)^3 ∧ (count model N)^3 ≤ 8*N := by
   have h0 : 0 ≤ scale := by norm_num [scale]
   have h1 : scale ≤ 1 := by norm_num [scale]
-  refine ⟨model, by simp [model, weight_zero], fun x ↦
+  refine ⟨by simp [model, weight_zero], fun x ↦
     ⟨mul_nonneg h0 (weight_bounds x).1,
       (mul_le_of_le_one_right h0 (weight_bounds x).2).trans h1⟩, model_capacity, ?_⟩
   intro N hN
@@ -174,6 +174,12 @@ theorem relaxed :
   · refine le_trans ?_ hu
     have hn : 0 ≤ count weight N := sum_nonneg fun _ _ ↦ (weight_bounds _).1
     exact mul_le_of_le_one_left (by positivity) (pow_le_one₀ h0 h1)
+
+theorem relaxed :
+    ∃ w : ℕ → ℝ, w 0 = 0 ∧ (∀ x, 0 ≤ w x ∧ w x ≤ 1) ∧ Capacity w ∧
+      ∀ N : ℕ, 16777216 ≤ N →
+        (N:ℝ) ≤ 2^120 * (count w N)^3 ∧ (count w N)^3 ≤ 8*N :=
+  ⟨model, model_spec⟩
 
 #print axioms relaxed
 end Erdos41

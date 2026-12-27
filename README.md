@@ -9,7 +9,7 @@ $B_3$ set satisfies $\liminf_{N\to\infty} A(N)/N^{1/3}=0$.
 **The question remains open.** We give a construction showing what is lost
 when indicators in the representation constraints are allowed real values.
 
-## Two statements
+## Statements
 
 For $t\in\mathbb Z$ use the following two families of triples in $\mathbb N^3$.
 
@@ -36,6 +36,18 @@ The theorem [Erdos41.relaxed](Erdos41/Relaxation.lean) uses the equivalent
 cubed inequalities. Thus extending the variables to the unit interval
 allows critical lower growth. This concerns a nonlinear system. Its
 feasible region need not be convex.
+
+3. The **same** weight in statement 2 can be chosen so every $B_3$
+   subset of its positive support satisfies, with one absolute constant,
+
+$$A(N)\le 4(2^{21})^{1024} N^{127/384}\qquad(N\ge1).$$
+
+Every $B_3$ subset of this support therefore loses a power of $N$
+relative to its fractional mass, since $1/3=128/384$. A power saving
+at every large cutoff is false for general infinite $B_3$ sets.
+[Wang and Yang, Theorem 1.1](https://arxiv.org/abs/2611.01871)
+give an example with $\limsup A(N)/N^{1/3}=1/3$ and zero lower limit.
+Erdős #41 asks whether the lower limit always vanishes.
 
 Separately, [Erdos41.finite_iff](Erdos41/Finite.lean) proves that the
 original conjecture is equivalent to the following assertion.
@@ -107,10 +119,16 @@ eight residue classes. Each has energy at most
 
 $$B=(2W)^3(W/(RL)+W/(QL))=72W^4/(QL).$$
 
-Given the sum $g$ of the changes at previous parents, choose the
-next change $u$ so that the linear term of $E(g+u)$ is nonpositive.
-Expanding the autocorrelation and bounding the square of a sum of
-three terms by three times the sum of their squares yields
+Given the sum $g$ of the changes at previous parents, write
+$L_g(u)=2\langle g*\tilde g,g*\tilde u+u*\tilde g\rangle$.
+Expanding the autocorrelation gives
+
+$$E(g+u)=E(g)+L_g(u)+2M(g*u)
++ M(g*\tilde u+u*\tilde g+u*\tilde u).$$
+
+The last summand is at most $6M(g*u)+3E(u)$ by Cauchy–Schwarz
+and reflection. For the energy estimate alone, the mean-zero
+condition lets us take $L_g(u)\le0$. Thus
 
 $$E(g+u)\le E(g)+8M(g*u)+3E(u).$$
 
@@ -162,6 +180,116 @@ $$\lambda+2\lambda^2 2^{44}+\lambda^3 2^{44}
 
 Rescaling the mass estimates gives the stated growth bounds.
 
+## A single support with a power saving
+
+We choose the residues in the preceding argument with a second objective.
+This construction proves [Erdos41.support_gap](Erdos41/Support.lean).
+
+### Counting candidate sets in an interval
+
+Let $X,m,r,D$ be positive integers with
+
+$$2r\le m,\quad 24X\le Dr^3,\quad XD^r\le Dr(D+1)^r.$$
+
+The number of $m$-element $B_3$ subsets of $[0,X)$ is at most
+
+$$4^r D^m (X+1)^{3r}.$$
+
+We use the encoding method of
+[Dellamonica et al., On the Number of $B_h$-Sets (2016)](https://doi.org/10.1017/S0963548315000206).
+Their Theorem 2.2 gives a stronger count in the range we use below.
+Their Proposition 4.6 gives the multiplicity bound $2r$ with $h=3$
+and $s=2r$. We include proofs with explicit parameters for Lean.
+[Authors' text](https://www.math.tau.ac.il/~samotij/papers/B_h-sets-revised.pdf)
+Choose two disjoint $r$-element subsets $T,U$ of a candidate.
+There are at most $(X+1)^{2r}$ choices for these two sets. Fix them.
+For $v\in[0,X)$ write $B_v=v+T+U$. Each $B_v$ has size $r^2$.
+For distinct $v,w$ among the remaining elements of the candidate,
+$B_v$ and $B_w$ are disjoint by uniqueness of triple sums.
+
+For any two distinct $v,w$ we have $|B_v\cap B_w|\le 2r$.
+Write an overlap as $v+x+y=w+z+u$, with $x,z\in T$ and $y,u\in U$.
+If $y=u$, the nonzero difference $z-x$ determines the ordered pair,
+so there are at most $r$ choices. If $y\ne u$, fixing $x$ fixes the
+triple $(z,u,y)$ since $z+u-y$ is fixed. Indeed two such representations
+give $z+u+y'=z'+u'+y$, so $z=z'$ by disjointness and the nonzero
+difference $u-y$ fixes the other two entries. See [Seeds](Erdos41/Seeds.lean).
+
+For a pool $V\subseteq [0,X)$ of size $v_0>Dr$ let $d(v)$ count the
+$w\in V$ for which $B_w$ meets $B_v$, including $v$. Counting incidence
+pairs in $[0,3X)$ and using Cauchy–Schwarz gives
+
+$$v_0^2r^4\le 3X\sum_{v,w\in V}|B_v\cap B_w|
+\le 3X\left(v_0 r^2+2r\sum_{v\in V}d(v)\right).$$
+
+Since $v_0r^2\ge6X$ we get $D\sum_v d(v)\ge 2v_0^2$.
+At least $v_0/D$ vertices therefore have $d(v)\ge v_0/D$.
+Record one such vertex belonging to the remaining candidate and delete
+its entire neighborhood, keeping the vertex in the record. If none
+belongs, record a special symbol and delete all high-degree vertices.
+Each step leaves at most $D/(D+1)$ of the pool and uses at most $X+1$
+symbols. After at most $r$ steps the pool has size at most $Dr$.
+For each record the remaining choices number at most $4^rD^m$ by
+summing $D^{-|S|}$ over all subsets $S$ of this pool and using
+$(1+1/D)^D\le4$. The record and the remaining set recover the candidate.
+See [Neighbors](Erdos41/Neighbors.lean) and [Counting](Erdos41/Counting.lean).
+
+### Simultaneous selection of residues
+
+At a refinement let $F$ be a family of candidate sets of leaves.
+For each candidate and each parent it occupies, choose one required
+residue using the smallest element there. Multiply the candidate's
+score by eight for a match and zero for a mismatch. An unoccupied
+parent multiplies by one. Every candidate starts with score one.
+The sum $H$ of scores has zero mean change at each step, even when
+other points of the candidate impose incompatible requirements.
+
+Let $J=R^{s-1}$ be the number of parents at refinement $s$.
+For nonempty $F$ take $c=32J^2B/|F|$, with $B$ the local energy bound
+above. For empty $F$ use the original selection. At each parent choose the residue
+so $L_g(u)+c\Delta H\le0$, possible by averaging. We claim that
+after $j\le J$ parents,
+
+$$E(g)+cH\le32J^2B+99JBj.$$
+
+It holds initially. It implies $E(g)\le144J^2B$ and hence
+$M(g*u)\le12JB$. The expansion above now bounds the increase of
+the left side by $8\cdot12JB+3B\le99JB$. The energy bound still
+fits since $144\cdot72\cdot2^{18}=(81/128)2^{32}$. For nonempty
+$F$ the final score satisfies $H\le (131/32)|F|\le8|F|$. See
+[Penalty](Erdos41/Penalty.lean) and [Levels](Erdos41/Levels.lean).
+
+### Applying the two bounds
+
+For $n\ge1024$ let $a=\lfloor n/16\rfloor$ and $b=\lfloor n/4\rfloor$.
+Take $X=3Q^n$, $r=2^{8n-a-10}$, $m=1024r$ and $D=2^{3a+37}$.
+The counting hypotheses hold since $X+1\le2^{24n+2}$,
+$24X\le Dr^3$, $(24n+2)D\le r$, and $(1+1/D)^D\ge2$.
+The candidate count is strictly below $(2^{1533r})^b$ because
+
+$$2+1024(3a+37)+3(24n+2)<1533 b.$$
+
+In each of the last $b$ refinements take all remaining candidates
+compatible with the parent prefixes. If $\ell$ digits remain, the
+number of occupied parents is at least $m-Q^\ell$. Each element
+other than the minimum of its prefix yields a positive difference
+less than $Q^\ell$, and these differences are distinct. Since
+$Q^\ell\le r$, every survivor receives a score at least
+$8^{512r}\ge 8\cdot 2^{1533r}$. Hence each refinement cuts the
+candidate count by a factor of at least $2^{1533r}$. At depth $n$
+the remaining count is an integer strictly below one. Any larger
+$B_3$ subset would contain an $m$-element candidate.
+See [Parameters](Erdos41/Parameters.lean),
+[Survival](Erdos41/Survival.lean) and [Layer](Erdos41/Layer.lean).
+
+Finally $e_n=2^{8n-\lfloor n/16\rfloor}$ at least doubles each step.
+A $B_3$ subset of any shell has size at most $R^{1024}e_n$, using the
+trivial size bound on the initial shells. For $Q^p\le N<Q^{p+1}$ its
+total through $N$ is at most $2R^{1024}e_p$. Since
+$e_p^{384}\le2^{384}(Q^p)^{127}$, this gives the uniform bound
+$A(N)^{384}\le(4R^{1024})^{384}N^{127}$.
+
+
 ## Proof of the finite equivalence
 
 If finite witnesses exist for every $B$ at fixed $k$, choose one for
@@ -198,7 +326,9 @@ examples with exact arithmetic. See [the research record](RESEARCH.md)
 for the experiments, sources, limits and remaining step.
 
 This work was developed with Devin under Ignacio Rosales's direction
-and checked by an independent Devin session. The mathematical claims
-in this version are formalized in Lean except for the finite illustrative
-experiments. The multiset definition follows the Formal Conjectures
+and checked by an independent Devin session. The statements
+Erdos41.fractional, Erdos41.capacity_iff, Erdos41.relaxed, Erdos41.support_gap and
+Erdos41.finite_iff are formalized in Lean. The nonconvexity example
+is checked with exact rational arithmetic in Python.
+The multiset definition follows the Formal Conjectures
 authors' Erdős 41 file, distributed under Apache 2.0.

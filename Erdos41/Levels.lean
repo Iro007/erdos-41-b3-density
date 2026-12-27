@@ -1,6 +1,6 @@
 module
 
-public import Erdos41.Digits
+public import Erdos41.Penalty
 
 /-! The change in a whole level uses the quadratic selection bound for energy.
 Its squared mass needs only a bound on the largest individual coefficient. -/
@@ -95,8 +95,11 @@ private theorem local_energy {L : ℕ} {W : ℝ} (hL : 0 < L) (hW : 0 ≤ W)
   have h := profile_sup {p} (Q*L) W hW t
   simpa only [profile, sum_singleton, Nat.cast_mul, div_div] using h
 
-theorem refine_level {S : Finset ℕ} {n s : ℕ} (hs : s+1 ≤ n) (hcard : S.card = R^s) :
-    ∃ z : ℕ → Offset, Estimate (level (next S z) n (s+1) - level S n s) n (s+1) := by
+theorem refine_guarded {α : Type} (F : Finset α) (parents : α → Finset ℕ)
+    (want : α → ℕ → Offset) {S : Finset ℕ} {n s : ℕ}
+    (hs : s+1 ≤ n) (hcard : S.card = R^s) :
+    ∃ z : ℕ → Offset, Estimate (level (next S z) n (s+1) - level S n s) n (s+1) ∧
+      score F parents want S z ≤ 8 * F.card := by
   let L := Q^(n-(s+1))
   have := Q_pos
   have := R_pos
@@ -104,9 +107,10 @@ theorem refine_level {S : Finset ℕ} {n s : ℕ} (hs : s+1 ≤ n) (hcard : S.ca
   have hW := amp_pos n s
   have hlen : Q*L = Q^(n-s) := by
     rw [show n-s = n-(s+1)+1 by omega, pow_succ', ← show L = Q^(n-(s+1)) from rfl]
-  obtain ⟨z, hz⟩ := choose_increments S (changeAt L (amp n s)) (change_zero _ _)
+  obtain ⟨z, hz, hz'⟩ := choose_guarded F parents want S (by rw [hcard]; positivity)
+    (changeAt L (amp n s)) (change_zero _ _)
     (hb := local_energy hL hW.le) (by positivity)
-  refine ⟨z, level_mass hs hcard z, ?_⟩
+  refine ⟨z, ⟨level_mass hs hcard z, ?_⟩, hz'⟩
   rw [change_sum, hlen, ← amp_succ, hcard, Nat.cast_pow] at hz
   refine hz.trans ?_
   rw [show amp n s / (Q:ℝ) / L = 8^s / ((256:ℝ)^n)^2 by
@@ -116,5 +120,10 @@ theorem refine_level {S : Finset ℕ} {n s : ℕ} (hs : s+1 ≤ n) (hcard : S.ca
     show (R:ℝ)^s = 8^s * (262144:ℝ)^s by rw [← mul_pow]; norm_num [R_def]]
   field_simp
   norm_num [C]
+
+theorem refine_level {S : Finset ℕ} {n s : ℕ} (hs : s+1 ≤ n) (hcard : S.card = R^s) :
+    ∃ z : ℕ → Offset, Estimate (level (next S z) n (s+1) - level S n s) n (s+1) := by
+  obtain ⟨z,hz,_⟩ := refine_guarded (∅ : Finset ℕ) (fun _ ↦ ∅) (fun _ _ ↦ 0) hs hcard
+  exact ⟨z,hz⟩
 
 end Erdos41

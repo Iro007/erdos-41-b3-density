@@ -81,7 +81,46 @@ def check_tree():
     print("Distinct nonempty subsets surviving in some toy tree", len(survival))
 
 
+def check_seeds():
+    # Translate the minimum to zero. For each split, fix which seed
+    # contains zero so we only visit one order of the two seeds.
+    checked = 0
+    maximum = 0
+    for other in combinations(range(1, 51), 5):
+        sample = (0, *other)
+        if not b3(sample):
+            continue
+        for partner in other:
+            first = {0, partner}
+            for second in combinations(sorted(set(sample) - first), 2):
+                points = {x + y for x in first for y in second}
+                assert len(points) == 4
+                shifts = Counter(x - y for x in points for y in points if x > y)
+                u, v = sorted(set(sample) - first - set(second))
+                assert shifts[v - u] == 0
+                maximum = max(maximum, max(shifts.values()))
+                checked += 1
+    assert checked > 0 and maximum <= 4
+    print("Two-seed splits checked", checked, "maximum overlap", maximum)
+
+
+def check_parameters():
+    # Compare exponents instead of expanding the double exponentials.
+    for n in range(1024, 100_001):
+        log_seed = 8*n - n//16 - 10
+        log_d = 3*(n//16) + 37
+        assert 24*(n//4) <= log_seed
+        assert 24*n + 2 + 5 <= log_d + 3*log_seed
+        assert (24*n + 2).bit_length() + log_d <= log_seed
+        cost = 2 + 1024*log_d + 3*(24*n + 2)
+        assert cost < 1533*(n//4)
+        assert 384*(log_seed + 10) <= 384 + 24*n*127
+    print("Shell parameter checks passed for 1024 through 100000")
+
+
 if __name__ == "__main__":
     check_indicators()
     check_rounding()
     check_tree()
+    check_seeds()
+    check_parameters()

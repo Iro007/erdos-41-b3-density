@@ -12,7 +12,7 @@ open AddMonoidAlgebra Finset
 def firstOrder (f v : Weight) : ℝ :=
   (corr f * (f*rev v + v*rev f)).coeff 0
 
-private theorem firstOrder_sum {ι : Type*} (s : Finset ι) (v : ι → Weight)
+theorem firstOrder_sum {ι : Type*} (s : Finset ι) (v : ι → Weight)
     (f : Weight) (hz : ∑ i ∈ s, v i = 0) : ∑ i ∈ s, firstOrder f (v i) = 0 := by
   unfold firstOrder
   rw [← eval_sum, ← mul_sum, sum_add_distrib, ← mul_sum, ← map_sum, ← sum_mul, hz]
@@ -34,14 +34,18 @@ private theorem expand (f v : Weight) :
   simp only [coeff_add, Finsupp.add_apply, z, firstOrder]
   ring
 
-theorem energy_step (f v : Weight) (h : firstOrder f v ≤ 0) :
-    energy (f+v) ≤ energy f + 8 * mass₂ (f*v) + 3 * energy v := by
+theorem energy_variation (f v : Weight) :
+    energy (f+v) ≤ energy f + 2 * firstOrder f v + 8 * mass₂ (f*v) + 3 * energy v := by
   rw [expand]
   have ha : mass₂ (f * rev v) = mass₂ (f*v) := by simp [mass₂]
   have hb : mass₂ (v * rev f) = mass₂ (f*v) := by simp [mass₂, mul_comm]
   have hc := mass₂_add_three (f*rev v) (v*rev f) (corr v)
   rw [ha, hb, ← energy] at hc
   linarith
+
+theorem energy_step (f v : Weight) (h : firstOrder f v ≤ 0) :
+    energy (f+v) ≤ energy f + 8 * mass₂ (f*v) + 3 * energy v := by
+  linarith [energy_variation f v]
 
 /-- At each step take a choice whose first variation has nonpositive sign. -/
 theorem choose_increments {ι J : Type*} [Fintype J] [Nonempty J] (s : Finset ι)
