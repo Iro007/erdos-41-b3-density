@@ -149,3 +149,47 @@ $X^{1/3}$. Test whether the exceptional shifts left by *all* blocks
 can contain the differences of an earlier critical set $S$. Bounding
 just the number of represented shifts by a positive fraction of $H$
 still allows all $O(H^{2/3})$ old differences to be missed.
+
+## 28 December 2026: pair windows
+
+Aim: continue toward the full conjecture. It remains open. The new
+formal statements are 4 to 7 of the README, in
+[Windows](Erdos41/Windows.lean).
+
+1. Positive forms. A $B_3$ bound on $\sum K(a+b-c-d)$ or on a sixfold
+   form keeps one free variable, so it grows with the top scale, while
+   each lower scale contributes a decaying amount. Restricting the free
+   variable to small elements leaves the diagonal $c=a$, which is of the
+   same size. No logarithmic gain was found.
+2. Holes. For a split $L\cup T$ at scale $X$ both $(T-T)\cap(2L-2L)$ and
+   $(2T-2T)\cap(L-L)$ are $\{0\}$. A uniformly distributed finite $B_3$ set
+   cut into two halves satisfies both with $|L|,|T|\asymp X^{1/3}$. Any
+   contradiction must use that $L$ is critical at all smaller scales.
+3. Near sums. The triples $0<a\le b$, $c\in A$, $0\le c-a-b<h$ number at
+   most $h$ (statement 4). A scale at which $A$ is regular at resolution
+   $h$ contributes about $h$, so only boundedly many such scales fit. The
+   harmonic weighting $1/A(b)$ makes this exact (statements 5 and 6).
+   Regular variation of index $1/3$ is excluded (statement 7). This
+   extends the case $A(N)\sim cN^{1/3}$ of Helm (1996).
+4. Constructions. Product digit sets fail even the Sidon property.
+   Moment curves $\{(x,x^2,x^3)\}$ over $\mathbb F_{p^m}$ are critical but
+   nest only along subfield towers, so they reach the critical exponent
+   only at checkpoints, as in Wang and Yang. We did not settle the
+   analogue in $\mathbb F_p[t]$, where nested moment curves meet the same
+   obstruction.
+
+Limits. Statements 4 to 7 use only the injectivity of
+$(a,b,c)\mapsto c-a-b$ and $A(N)^3\le81N$. Both hold for feasible
+weights, and the weight of statement 2 lives on separated shells. So a
+counterexample must be macroscopically singular at every scale, with
+depleted windows of relative length at least $1/(2M^k)$ near each scale
+(README, statement 6). Excluding such profiles needs integrality,
+which statement 3 supplies for one support only.
+
+Checks. `python3 experiments/windows.py` verifies statement 4 for all
+3,326 $B_3$ subsets of $[1,22]$ and every relevant $h$, with equality in
+2,175 cases. It also checks Beltran's 18-element witness, which reaches
+equality, and rejects the non-$B_3$ control $\{1,2,4\}$. The strict build
+passes and the five new theorems use propext, Classical.choice and
+Quot.sound only. `lake env leanchecker --fresh Erdos41.Windows` replayed
+the new module and all its imports, Mathlib included, without errors.

@@ -1,6 +1,6 @@
 # Critical fractional growth and the integer obstruction in Erdős #41
 
-Ignacio Rosales · 27 December 2026 · Partial result · Lean 4
+Ignacio Rosales · 27–28 December 2026 · Partial result · Lean 4
 
 For a set $A$ of natural numbers let $A(N)=|A\cap[1,N]|$. A $B_3$ set has
 unique three-term sums up to permutation, including repeated entries.
@@ -57,6 +57,59 @@ original conjecture is equivalent to the following assertion.
 
 This quantifies over a common horizon for each $k$. We have yet to prove
 the assertion for all $k$.
+
+### Pair windows
+
+Write $W_h(x)=|A\cap[x,x+h)|$. The following statements were added on
+28 December 2026 in [Windows](Erdos41/Windows.lean).
+
+4. **Pair-window budget.** For every $B_3$ set $A$ and every $h\ge1$,
+
+$$\sum_{a\le b,\ a,b\in A,\ a>0} W_h(a+b)\le h.$$
+
+   This is [Erdos41.pair_window](Erdos41/Windows.lean), stated for every
+   finite family of pairs. Equality occurs, for instance $A=\{1,2\}$, $h=1$.
+
+5. **Harmonic budget.** Let $B\subseteq A\cap[1,\infty)$ be finite with
+   $A(b)\ge cb^{1/3}$ for $b\in B$, and suppose
+   $W_h(a+b)\ge\eta h(a+b)^{-2/3}$ whenever $b\in B$, $a\in A$ and
+   $0<a\le b$. Then
+
+$$\eta c^2\sum_{b\in B}\frac1{A(b)}\le\frac85.$$
+
+   Suppose next $A(X_0)>0$, $A$ at least doubles along
+   $X_0\le X_1\le\dots\le X_k$, the growth bound holds on $(X_0,X_k]$
+   and the window bound holds at every $x\in(X_0,2X_k]$. Then
+   $\eta c^2k\le16/5$. These are
+   Erdos41.harmonic_budget and Erdos41.doubling_budget, with the
+   hypotheses in cubed form.
+
+6. **No uniformly regular profile.** There is no $B_3$ set $A$ with a
+   constant $\eta>0$ such that for every $\kappa>0$ all large $x$ satisfy
+   $W_h(x)\ge\eta hx^{-2/3}$ whenever $\kappa x\le h\le x$. This is
+   Erdos41.no_uniform_regularity.
+
+7. **Regular variation.** If $A$ is $B_3$ and
+   $A(\lfloor\lambda N\rfloor)/A(N)\to\lambda^{1/3}$ for each
+   $1\le\lambda\le3$, then $\liminf_{N\to\infty}A(N)/N^{1/3}=0$ in the
+   real-valued form of the formal reference
+   (Erdos41.regularly_varying). This covers $A(N)\sim cN^{1/3}$, excluded
+   by [Helm (1996)](https://www.sciencedirect.com/science/article/pii/S0022314X96900694),
+   and every $A(N)=N^{1/3}L(N)$ with $L$ slowly varying, for example
+   $L(N)=2+\sin\sqrt{\log N}$. For an index $\rho\ne1/3$ the conclusion is
+   elementary, since $\rho>1/3$ contradicts $A(N)^3\le81N$; only the
+   index $1/3$ is formalized.
+
+Statement 6 says that a counterexample must be macroscopically singular.
+Its proof is quantitative: if $A(x)\ge cx^{1/3}$ for $x\ge X$, then for
+every $\eta>0$ and every $h\ge X$ some $x\in(h,2M^kh]$ has
+$W_h(x)<\eta hx^{-2/3}$, where $M=\lceil648/c^3\rceil+1$ and
+$k=\lfloor16/(5\eta c^2)\rfloor+1$. So depleted windows of relative length
+at least $1/(2M^k)$ occur near every scale. The arguments use only the
+injectivity of $(a,b,c)\mapsto c-a-b$ and the cubic upper bound. Both
+also hold for the feasible weights of statement 2, whose mass lies on
+separated shells. These statements locate where a counterexample must
+live. They do not cross the integrality barrier of statement 3.
 
 ## Proof of the capacity statements
 
@@ -290,6 +343,40 @@ $e_p^{384}\le2^{384}(Q^p)^{127}$, this gives the uniform bound
 $A(N)^{384}\le(4R^{1024})^{384}N^{127}$.
 
 
+## Proof of the pair-window statements
+
+**Statement 4.** Send a triple $(a,b,c)$ with $0<a\le b$, $c\in A$ and
+$a+b\le c<a+b+h$ to $t=c-a-b\in[0,h)$. If two triples give the same $t$,
+then $a+b+c'=a'+b'+c$, so the multisets $\{a,b,c'\}$ and $\{a',b',c\}$
+agree. Since $c\ge a+b>b\ge a$, $c$ is neither $a$ nor $b$, hence $c=c'$.
+Cancelling gives $\{a,b\}=\{a',b'\}$ and the order fixes the pair. The map
+is injective into a set of $h$ values.
+
+**Statement 5.** Fix $b\in B$ and $r=A(b)$, so $c^3b\le r^3$. Each of the
+$r$ elements $a\in A\cap[1,b]$ has $a+b\le2b$. Its window therefore holds
+at least $\eta h(2b)^{-2/3}\ge\frac58\eta hc^2/r^2$ elements, using
+$4^{1/3}<8/5$. Summing over $a$ and $b$ and applying statement 4 to these
+pairs gives $\frac58\eta hc^2\sum_b1/A(b)\le h$. Along a doubling chain the
+elements of $(X_i,X_{i+1}]$ number at least $A(X_{i+1})/2$ and satisfy
+$A(b)\le A(X_{i+1})$. Each step thus contributes at least $1/2$.
+
+**Statement 6.** Windows with $h=x$ give $A(N)^3\ge(\eta/2)^3N$ for large
+$N$. Put $c=\eta/2$, $M=\lceil648/c^3\rceil+1$ and
+$k=\lfloor16/(5\eta c^2)\rfloor+1$. Since $A(N)^3\le81N$, the count at least
+doubles along $X_i=X_0M^i$. Windows of length $h=X_0$ at
+$X_0<x\le2X_0M^k$ satisfy $h\ge x/(2M^k)$. The hypothesis with
+$\kappa=1/(2M^k)$ applies for large $X_0$, and $\eta c^2k\le16/5$
+contradicts the choice of $k$.
+
+**Statement 7.** If the lower limit is positive, the zero criterion of the
+finite equivalence gives $k$ with $N\le(2kA(N))^3$ for large $N$. Given
+$\kappa>0$ put $\delta=\min(\kappa,1)/4$. On the grid $\lambda_j=1+j\delta\le3$
+all ratios $A(\lfloor\lambda_jN\rfloor)/A(N)$ eventually exceed
+$\lambda_j^{1/3}-\delta/8$. For $\kappa x\le h\le x$ take
+$j=\lfloor h/(\delta(x-1))\rfloor$. Monotonicity and $(1+t)^{1/3}\ge1+t/5$ on
+$[0,2]$ give $W_h(x)\ge\frac{19}{160}\cdot\frac{h}{x-1}\cdot A(x-1)$. This is
+the hypothesis of statement 6 with $\eta=19/(320k)$.
+
 ## Proof of the finite equivalence
 
 If finite witnesses exist for every $B$ at fixed $k$, choose one for
@@ -318,17 +405,22 @@ lake exe cache get
 lake --wfail build
 lake env leanchecker --fresh Erdos41
 python3 experiments/check.py
+python3 experiments/windows.py
 ~~~
 
 The build prints axiom dependencies. The proofs use propext,
-Classical.choice and Quot.sound. The Python script rechecks finite
-examples with exact arithmetic. See [the research record](RESEARCH.md)
+Classical.choice and Quot.sound. The Python scripts recheck finite
+examples with exact arithmetic. The second one tests statement 4 on all
+3,326 $B_3$ subsets of $[1,22]$ and a dense witness, both reaching
+equality, and a non-$B_3$ control. See [the research record](RESEARCH.md)
 for the experiments, sources, limits and remaining step.
 
 This work was developed with Devin under Ignacio Rosales's direction
 and checked by an independent Devin session. The statements
-Erdos41.fractional, Erdos41.capacity_iff, Erdos41.relaxed, Erdos41.support_gap and
-Erdos41.finite_iff are formalized in Lean. The nonconvexity example
+Erdos41.fractional, Erdos41.capacity_iff, Erdos41.relaxed, Erdos41.support_gap,
+Erdos41.finite_iff, Erdos41.pair_window, Erdos41.harmonic_budget,
+Erdos41.doubling_budget, Erdos41.no_uniform_regularity and
+Erdos41.regularly_varying are formalized in Lean. The nonconvexity example
 is checked with exact rational arithmetic in Python.
 The multiset definition follows the Formal Conjectures
 authors' Erdős 41 file, distributed under Apache 2.0.
