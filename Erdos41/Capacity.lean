@@ -96,7 +96,7 @@ theorem NtupleCondition.capacity {A : Set ℕ} (h : NtupleCondition A 3) : Capac
   · rw [sum_eq_zero fun p hp ↦ Classical.byContradiction fun h1 ↦ he ⟨p,hp,h1⟩]
     exact zero_le_one
 
-private theorem ordered {I : Multiset ℕ} (h : I.card = 3) :
+theorem ordered_triple {I : Multiset ℕ} (h : I.card = 3) :
     ∃ x y z : ℕ, x ≤ y ∧ y ≤ z ∧ I = {x,y,z} := by
   obtain ⟨x,y,z,he⟩ := List.length_eq_three.mp
     ((Multiset.length_sort (s := I) (· ≤ ·)).trans h)
@@ -109,8 +109,8 @@ private theorem ordered {I : Multiset ℕ} (h : I.card = 3) :
 theorem capacity_iff (A : Set ℕ) : Capacity (bits A) ↔ NtupleCondition A 3 := by
   refine ⟨?_, NtupleCondition.capacity⟩
   intro h I J hI hJ hi hj he
-  obtain ⟨x,y,z,hxy,hyz,rfl⟩ := ordered hi
-  obtain ⟨u,v,w,huv,hvw,rfl⟩ := ordered hj
+  obtain ⟨x,y,z,hxy,hyz,rfl⟩ := ordered_triple hi
+  obtain ⟨u,v,w,huv,hvw,rfl⟩ := ordered_triple hj
   simp at hI hJ he
   have hp : cost (bits A) (x,y,z) = 1 := cost_bits _ _ hI
   have hq : cost (bits A) (u,v,w) = 1 := cost_bits _ _ hJ

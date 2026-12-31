@@ -111,6 +111,121 @@ also hold for the feasible weights of statement 2, whose mass lies on
 separated shells. These statements locate where a counterexample must
 live. They do not cross the integrality barrier of statement 3.
 
+### Separation at two scales
+
+The following are necessary conditions, **not** a proof of #41. Suppose a
+counterexample exists. By `zero_criterion` it satisfies
+$N\le[k(A(N)+1)]^3$ for some integer $k\ge1$ and every $N$.
+
+* [DifferenceWindows](Erdos41/DifferenceWindows.lean): at most $6kH^{2/3}$
+  pairs $a<b$ in $A$ have difference in any given interval $[x,x+H)$.
+  The endpoints need not be bounded. Label each pair by $t\in A\cap[1,H]$
+  other than $a$. The value $b-a+t$ and the order of $b,t$ recover the
+  pair and label by triple uniqueness.
+* [Spacing](Erdos41/Spacing.lean): `Packed A C n d` asks for at least
+  $n^{1/3}/C$ elements of $A$ at or above $n$, in one interval of length
+  $n$, with pairwise distances at least $d$. `square_root_packing` gives
+  a fixed $C$ for all $n>0$ and all $d$ with $(6k)^3d^2\le n$.
+  But `critical_packing_failure` says that for **each** integer $C\ge1$
+  there is $L\ge1$ such that every $[H,LH]$ with $H\ge L$ contains a scale
+  $n$ where packing fails for every $d\ge n^{2/3}/C$.
+
+The second bound uses [BinOverlap](Erdos41/BinOverlap.lean) and the pair
+budget. Unless some cell contains more than 5/4 of its proportional share,
+translating the piece by each small label forces many near coincidences.
+Disjoint ranges of labels cannot all do this. Passing to an overfull cell
+increases the fraction of the interval filled at the original spacing.
+`liminf_zero_of_recurrent_pieces` iterates this increase under a recurrence
+hypothesis. The square-root estimate does not establish that hypothesis:
+the two spacing exponents differ by $1/6$.
+
+### Repeated shifts and the unit error
+
+[Neighbors](Erdos41/Neighbors.lean) proves `common_rich_shift` and
+`rich_between`. In the latter, for each block take disjoint sets
+$T_i,U_i$ of size $r_i>0$ with $B_3$ union in $[0,X_i)$. Let the same
+nonempty finite set $V$ lie in each $[0,X_i)$, with
+$6X_i\le |V|r_i^2$ and $12X_i\le q r_i^3$ for a positive integer $q$.
+Partition $V$ into classes of size at most $|V|/(4q)$. There are $v,w$
+in different classes such that in at least a $1/(4q)$ fraction of the
+blocks, the translates of $T_i+U_i$ by $v,w$ overlap in at least $r_i/q$
+points. This follows by summing the second-moment lower bound on overlaps,
+using the $2r_i$ bound off the diagonal, then discounting same-class pairs.
+
+If the classes are short intervals starting at old elements, $v-w$ is
+only **near** an old difference. Subtracting two representations
+of the same shift in disjoint blocks gives four summands per side, not three.
+[RepeatedShift](Erdos41/RepeatedShift.lean) shows why this matters.
+Start with any bounded $B_3$ set in $[0,M]$ missing the difference
+$0<h\le M$. Adjoin
+
+$$100M,\quad104M,\quad2000M,\quad2004M+h.$$
+
+The new gaps $4M$ and $4M+h$ differ by $h$. The extension preserves
+triple uniqueness and still misses $h$ as a single gap. Iterate with
+$M$ replaced by $2005M$ and take the increasing union. For instance,
+starting with $1,2$ and $h=2$ gives infinitely many disjoint witnesses
+for a shift just one away from the old gap $1$. This rules out a
+contradiction from repetition alone, **not** from the full quantitative
+overlap hypotheses. Adding four points per geometric step does not supply
+critical lower growth.
+
+### Unconditional rank-deficit bound (< 1129 / 1000)
+
+The following modules unconditionally prove a partial upper bound strictly
+stronger than the verified `1.1345` bound at
+[erdosproblemaday.com/submission/28xhjc](https://erdosproblemaday.com/submission/28xhjc)
+and the `< 1.133` working draft in [RANK.md](RANK.md), building on
+[Voskresenskii's asymmetric harmonic and rank-kernel method](https://github.com/patators-commits/erdos-41-1191-densities).
+**Erdős #41 (`liminf = 0`) remains open.**
+
+* [RankKernel](Erdos41/RankKernel.lean): defines the asymmetric penalty
+  `asymP` (`1/z` for `z > 0`, `1/(4|z|)` for `z < 0`), sets up the
+  shifted-enumeration contradiction, proves global distinctness and
+  nonvanishing of `a_i + a_j - a_k`, establishes a sharp 3-piece Laurent
+  minorant on the near-diagonal kernel (`certKrat = 21403 / 10000`), and
+  proves convexity and discrete rank-shifting bounds without measure theory.
+* [RankBound](Erdos41/RankBound.lean): proves
+  `Erdos41.liminf_lt_1129`, i.e. for every `B₃` set `A : Set ℕ`,
+  `Filter.atTop.liminf (fun N => (A ∩ Set.Icc 1 N).ncard / (N : ℝ) ^ (1 / 3 : ℝ)) < 1129 / 1000`.
+  It combines a closed-form geometric strip tangent decomposition
+  (`tailQ = 99 / 100`, `tailM = 1200`) with a pure-`Nat` fueled binary-tree
+  and quadtree kernel certificate (`certN0 = 50`, 2 refinement levels,
+  1,671 leaves, `certTarget / certS = 2607200000 / 1000000000`), with zero
+  `native_decide`, zero `sorry`, and zero custom axioms.
+* [UpstreamBridge](Erdos41/UpstreamBridge.lean): copies `NtupleCondition`
+  verbatim from `google-deepmind/formal-conjectures`
+  (`FormalConjectures/ErdosProblems/41.lean`) as `FC_NtupleCondition`,
+  proves `fc_ntuple_iff` by `Iff.rfl`, packages exact-signature partial
+  theorems `erdos_41_partial_1129` and `fc_erdos_41_partial_1129`, and
+  provides finite and infinite non-vacuity witnesses (`b3_finite_nonvacuous`,
+  `b3_infinite_nonvacuous` via `RepeatedShift.unit_error_example`, and
+  `erdos_41_partial_1129_witness`).
+
+### Density shifts, cluster bounds, Banach packing, and D₄ holes
+
+* [DensityShifts](Erdos41/DensityShifts.lean): connects `rich_between` and
+  `common_rich_shift` (added in [Neighbors](Erdos41/Neighbors.lean)) to the
+  positive lower-density hypothesis `∀ N, N ≤ (k * (tally A N + 1)) ^ 3`
+  (`density_rich_shift_error`, `fixed_error_all_scales`,
+  `common_rich_shift_log_blocks`).
+* [ClusterBounds](Erdos41/ClusterBounds.lean): formalizes translation-invariant
+  cubic caps (`card_cube_of_Ico`) and intra-cluster injections
+  (`intra_cluster_budget`, `cluster_cubic_bound`, `covering_cubic_bound`,
+  `global_intra_cluster_density_bound`).
+* [BanachPacking](Erdos41/BanachPacking.lean): proves
+  `banach_packing_obstruction`, establishing uniform upper Banach density zero
+  for well-spaced dyadic shells (`GoodShell`).
+* [ClusterHoles](Erdos41/ClusterHoles.lean): defines `InD4`
+  (`a + b = c + d + h`) and proves `disjoint_diff_not_inD4`,
+  `d4_positive_density_at_scale`, `cluster_forces_many_d4_holes`, and
+  `liminf_zero_of_few_d4_holes`.
+* [BanachClusterHoles](Erdos41/BanachClusterHoles.lean): sharpens the
+  covering bound to exponent `2/3` (`density_covering_lower_bound`,
+  `density_covering_two_thirds`) and upgrades `D₄` hole concentration to
+  positive lower Banach density of dyadic scales
+  (`banach_dense_cluster_holes`).
+
 ## Proof of the capacity statements
 
 ### Indicators
@@ -404,23 +519,36 @@ Use Elan and Python 3.10 or later. From the repository root run
 lake exe cache get
 lake --wfail build
 lake env leanchecker --fresh Erdos41
+lake env leanchecker --fresh Erdos41.RankBound
+lake env leanchecker --fresh Erdos41.UpstreamBridge
+lake env leanchecker --fresh Erdos41.BanachClusterHoles
 python3 experiments/check.py
 python3 experiments/windows.py
+python3 -O experiments/rank_bound.py --self-test-control
+python3 -O experiments/rank_bound.py --self-test-fault   # expected exit 10
+python3 -O experiments/rank_bound.py
+python3 experiments/shifts_clusters.py
+python3 experiments/holes_packing.py
 ~~~
 
-The build prints axiom dependencies. The proofs use propext,
-Classical.choice and Quot.sound. The Python scripts recheck finite
-examples with exact arithmetic. The second one tests statement 4 on all
-3,326 $B_3$ subsets of $[1,22]$ and a dense witness, both reaching
-equality, and a non-$B_3$ control. See [the research record](RESEARCH.md)
-for the experiments, sources, limits and remaining step.
+The build prints axiom dependencies. The proofs use `propext`,
+`Classical.choice` and `Quot.sound` (no `sorry`, `axiom`, or `native_decide`).
+The Python scripts recheck finite examples and certificate arithmetic with
+exact `fractions.Fraction` arithmetic. `experiments/windows.py` tests
+statement 4 on all 3,326 `B₃` subsets of `[1,22]` and a dense witness, both
+reaching equality, and a non-`B₃` control; `experiments/rank_bound.py` checks
+the Laurent identities, near-diagonal brackets, geometric strip tail constants,
+and control/fault self-tests under `python3 -O`. See
+[the research record](RESEARCH.md) for earlier experiments, sources, limits
+and remaining step.
 
-This work was developed with Devin under Ignacio Rosales's direction
-and checked by an independent Devin session. The statements
-Erdos41.fractional, Erdos41.capacity_iff, Erdos41.relaxed, Erdos41.support_gap,
-Erdos41.finite_iff, Erdos41.pair_window, Erdos41.harmonic_budget,
-Erdos41.doubling_budget, Erdos41.no_uniform_regularity and
-Erdos41.regularly_varying are formalized in Lean. The nonconvexity example
-is checked with exact rational arithmetic in Python.
-The multiset definition follows the Formal Conjectures
-authors' Erdős 41 file, distributed under Apache 2.0.
+This work was developed with Devin and Antigravity under Ignacio Rosales's
+direction. The statements Erdos41.fractional, Erdos41.capacity_iff,
+Erdos41.relaxed, Erdos41.support_gap, Erdos41.finite_iff, Erdos41.pair_window,
+Erdos41.harmonic_budget, Erdos41.doubling_budget, Erdos41.no_uniform_regularity,
+Erdos41.regularly_varying, Erdos41.liminf_lt_1129, Erdos41.erdos_41_partial_1129,
+Erdos41.fc_erdos_41_partial_1129, Erdos41.density_covering_lower_bound,
+Erdos41.density_covering_two_thirds, and Erdos41.banach_dense_cluster_holes
+are formalized in Lean. The nonconvexity example is checked with exact
+rational arithmetic in Python. The multiset definition follows the Formal
+Conjectures authors' Erdős 41 file, distributed under Apache 2.0.
